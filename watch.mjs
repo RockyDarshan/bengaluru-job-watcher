@@ -5,19 +5,35 @@ const ROLES =
   /react|next\.?js|typescript|node\.?js|java|spring|full[- ]?stack|frontend|ai|llm|agent/i;
 const LEVEL = /intern|fresher|trainee|junior|entry|0-1|2026|associate/i;
 
+function buildUrl(host, path) {
+  const u = new URL("https://example.com");
+  u.hostname = host;
+  u.pathname = path;
+  return u.toString();
+}
+
 async function fetchHNHiring() {
   try {
-    const search = await fetch("https://algolia.com").then((r) => r.json());
+    const searchUrl = new URL(
+      buildUrl("https://algolia.com", "/api/v1/search_by_date"),
+    );
+    searchUrl.searchParams.set("tags", "story,author_whoishiring");
+    searchUrl.searchParams.set("hitsPerPage", "1");
+
+    const search = await fetch(searchUrl).then((r) => r.json());
     const storyId = search.hits?.[0]?.objectID;
     if (!storyId) return [];
 
-    const item = await fetch(`https://firebaseio.com{storyId}.json`).then((r) =>
-      r.json(),
-    );
+    const item = await fetch(
+      buildUrl("https://firebaseio.com", `/v0/item/${storyId}.json`),
+    ).then((r) => r.json());
+
     const commentIds = (item.kids || []).slice(0, 120);
     const comments = await Promise.all(
       commentIds.map((id) =>
-        fetch(`https://firebaseio.com{id}.json`).then((r) => r.json()),
+        fetch(buildUrl("https://firebaseio.com", `/v0/item/${id}.json`)).then(
+          (r) => r.json(),
+        ),
       ),
     );
 
@@ -30,9 +46,11 @@ async function fetchHNHiring() {
           LEVEL.test(c.text),
       )
       .slice(0, 8)
-      .map(
-        (c) => `- [HN Startup Post #${c.id}](https://ycombinator.com{c.id})`,
-      );
+      .map((c) => {
+        const postUrl = new URL(buildUrl("https://ycombinator.com", "/item"));
+        postUrl.searchParams.set("id", String(c.id));
+        return `- [HN Startup Post #${c.id}](${postUrl.toString()})`;
+      });
   } catch (e) {
     console.error("HN fetch error:", e.message);
     return [];
@@ -41,7 +59,8 @@ async function fetchHNHiring() {
 
 async function fetchArbeitnow() {
   try {
-    const data = await fetch("https://arbeitnow.com").then((r) => r.json());
+    const apiUrl = buildUrl("www.arbeitnow.com", "/api/job-board-api");
+    const data = await fetch(apiUrl).then((r) => r.json());
     return (data.data || [])
       .filter(
         (j) =>
