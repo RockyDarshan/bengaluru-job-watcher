@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 
-const LOCATIONS = /bengaluru|bangalore|india|remote/i;
+const LOCATIONS = /bengaluru|bangalore|karnataka|india/i;
+
 const ROLES =
   /react|next\.?js|typescript|node\.?js|java|spring|full[- ]?stack|frontend|ai|llm|agent/i;
 const LEVEL = /intern|fresher|trainee|junior|entry|0-1|2026|associate/i;
