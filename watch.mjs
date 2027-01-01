@@ -29,7 +29,7 @@ async function fetchHNHiring() {
       buildUrl("https://firebaseio.com", `/v0/item/${storyId}.json`),
     ).then((r) => r.json());
 
-    const commentIds = (item.kids || []).slice(0, 120);
+    const commentIds = (item.kids || []).slice(0, 150);
     const comments = await Promise.all(
       commentIds.map((id) =>
         fetch(buildUrl("https://firebaseio.com", `/v0/item/${id}.json`)).then(
@@ -58,9 +58,32 @@ async function fetchHNHiring() {
   }
 }
 
+async function fetchRemotive() {
+  try {
+    const remotiveUrl = new URL(buildUrl("remotive.com", "/api/remote-jobs"));
+    remotiveUrl.searchParams.set("category", "software-dev");
+    const data = await fetch(remotiveUrl).then((r) => r.json());
+
+    return (data.jobs || [])
+      .filter(
+        (j) =>
+          LOCATIONS.test(j.candidate_required_location || "") &&
+          ROLES.test(`${j.title} ${(j.tags || []).join(" ")}`),
+      )
+      .slice(0, 6)
+      .map(
+        (j) =>
+          `- **[${j.title}](${j.url})** — ${j.company_name} (${j.candidate_required_location})`,
+      );
+  } catch (e) {
+    console.error("Remotive fetch error:", e.message);
+    return [];
+  }
+}
+
 async function fetchArbeitnow() {
   try {
-    const apiUrl = buildUrl("www.arbeitnow.com", "/api/job-board-api");
+    const apiUrl = buildUrl("https://arbeitnow.com", "/api/job-board-api");
     const data = await fetch(apiUrl).then((r) => r.json());
     return (data.data || [])
       .filter(
@@ -68,7 +91,7 @@ async function fetchArbeitnow() {
           LOCATIONS.test(`${j.location} ${j.title}`) &&
           ROLES.test(`${j.title} ${j.tags?.join(" ")}`),
       )
-      .slice(0, 6)
+      .slice(0, 5)
       .map(
         (j) =>
           `- **[${j.title}](${j.url})** — ${j.company_name} (${j.location})`,
@@ -79,7 +102,12 @@ async function fetchArbeitnow() {
   }
 }
 
-const matches = [...(await fetchHNHiring()), ...(await fetchArbeitnow())];
+const matches = [
+  ...(await fetchHNHiring()),
+  ...(await fetchRemotive()),
+  ...(await fetchArbeitnow()),
+];
+
 const body = matches.length
   ? `@RockyDarshan Daily Bengaluru / India Tech Matches (${new Date().toLocaleDateString("en-IN")}):\n\n${matches.join("\n")}`
   : "";
