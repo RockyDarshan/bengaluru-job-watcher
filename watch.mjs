@@ -2,7 +2,8 @@ import { writeFileSync } from "node:fs";
 
 const LOCATIONS = /bengaluru|bangalore|karnataka|india|anywhere|worldwide/i;
 const ROLES =
-  /react|next\.?js|typescript|node\.?js|java|spring|full[- ]?stack|frontend|software engineer|developer|ai|llm|agent/i;
+  /react|next\.?js|typescript|node\.?js|java\b|spring|full[- ]?stack|front[- ]?end|back[- ]?end|software\s+(engineer|developer)|web\s+developer|\bai\b|\bllm\b|agent/i;
+
 const LEVEL =
   /intern|fresher|trainee|junior|entry|0-1|0-2|2026|2027|associate|engineer/i;
 
