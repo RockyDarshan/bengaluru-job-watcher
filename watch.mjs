@@ -1,10 +1,10 @@
 import { writeFileSync } from "node:fs";
 
-const LOCATIONS = /bengaluru|bangalore|karnataka|india/i;
-
+const LOCATIONS = /bengaluru|bangalore|karnataka|india|anywhere|worldwide/i;
 const ROLES =
-  /react|next\.?js|typescript|node\.?js|java|spring|full[- ]?stack|frontend|ai|llm|agent/i;
-const LEVEL = /intern|fresher|trainee|junior|entry|0-1|2026|associate/i;
+  /react|next\.?js|typescript|node\.?js|java|spring|full[- ]?stack|frontend|software engineer|developer|ai|llm|agent/i;
+const LEVEL =
+  /intern|fresher|trainee|junior|entry|0-1|0-2|2026|2027|associate|engineer/i;
 
 function buildUrl(host, path) {
   const u = new URL("https://example.com");
