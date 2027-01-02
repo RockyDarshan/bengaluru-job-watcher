@@ -3,7 +3,8 @@ import { writeFileSync } from "node:fs";
 const LOCATIONS =
   /bengaluru|bangalore|karnataka|india|anywhere|worldwide|\bremote\b/i;
 const EXCLUDE =
-  /assistant|sales|marketing|recruiter|writer|support|account|hr\b|designer|manager/i;
+  /assistant|sales|marketing|recruiter|writer|support|account|hr\b|designer|manager|us\s+based|amer\b|emea\b|remote\s+(us|usa|uk|eu|europe|france|germany|canada)/i;
+
 const ROLES =
   /react|next\.?js|typescript|node\.?js|java\b|spring|full[- ]?stack|front[- ]?end|back[- ]?end|software\s+(engineer|developer)|web\s+developer|\bai\b|\bllm\b|agent/i;
 const LEVEL =
